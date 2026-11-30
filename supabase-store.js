@@ -6,7 +6,7 @@
 const LS_ENTRIES = 'eos.entries.v1';
 const LS_OWNER = 'eos.entries.owner';
 const LS_CONFIG = 'eos.supabase.v1';
-const PERSONAL = [LS_ENTRIES, LS_OWNER, 'eos.anthropic.v1', 'eos.notes.v1', 'eos.wineinfo.v2', 'eos.taste.v1'];
+const PERSONAL = [LS_ENTRIES, LS_OWNER, 'eos.anthropic.v1', 'eos.notes.v1', 'eos.wineinfo.v2', 'eos.taste.v1', 'eos.scope.v1'];
 const CDN = 'https://esm.sh/@supabase/supabase-js@2';
 
 export const TABLE = 'wine_entries_v2';
@@ -56,7 +56,7 @@ const toRow = e => ({
 });
 
 const fromRow = r => ({
-  id: r.id, user: r.user_name, date: r.date, wineName: r.wine_name, producer: r.producer || '',
+  id: r.id, owner: r.owner_id || '', createdAt: r.created_at || '', user: r.user_name, date: r.date, wineName: r.wine_name, producer: r.producer || '',
   vintage: r.vintage || '', grape: r.grape || '', region: r.region || '', serving: r.serving || '',
   price: r.price ?? 0, currency: r.currency || '', rating: r.rating, notes: r.notes || '',
   restaurant: r.restaurant || '', notedFrom: r.noted_from || '',
@@ -154,6 +154,15 @@ export async function fetchProfile() {
   return data;
 }
 
+// The other member of this account's household, if one is linked.
+export async function fetchPartner(householdId) {
+  if (!user || !householdId) return null;
+  const { data, error } = await client.from('profiles')
+    .select('id,display_name').eq('household_id', householdId).neq('id', user.id).limit(1);
+  if (error) throw error;
+  return (data && data[0]) || null;
+}
+
 // --- Entries ---------------------------------------------------------------
 
 export async function fetchEntries() {
@@ -223,11 +232,12 @@ export async function saveInfo(key, info) {
   return !error;
 }
 
-// Live updates from this account's other devices.
+// Live updates from this account's other devices and from a linked partner.
+// Row-level security decides which changes reach this account.
 export function subscribe(onChange) {
   if (!isConnected()) return () => {};
   const ch = client.channel(TABLE + ':' + user.id)
-    .on('postgres_changes', { event: '*', schema: 'public', table: TABLE, filter: 'owner_id=eq.' + user.id }, onChange)
+    .on('postgres_changes', { event: '*', schema: 'public', table: TABLE }, onChange)
     .subscribe();
   return () => client.removeChannel(ch);
 }
