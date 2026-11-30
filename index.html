@@ -52,6 +52,14 @@ a:hover{color:#E4623F}
 
 <div style="flex:1;overflow-y:auto;overflow-x:hidden;padding:0 26px 120px">
 
+<sc-if value="{{ showScope }}" hint-placeholder-val="{{ false }}">
+<div role="group" aria-label="Whose wines to show" style="display:flex;margin-top:16px;border:1px solid rgba(251,243,231,0.22)">
+<sc-for list="{{ scopeTabs }}" as="t" hint-placeholder-count="3">
+<button type="button" data-v="{{ t.v }}" onClick="{{ setScope }}" aria-pressed="{{ t.on }}" style="{{ t.style }}">{{ t.label }}</button>
+</sc-for>
+</div>
+</sc-if>
+
 <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
 <div style="display:flex;flex-direction:column;animation:eosRise .35s cubic-bezier(0.22,1,0.36,1)">
 <div style="padding:22px 0 18px;border-bottom:1px solid rgba(251,243,231,0.14);display:flex;flex-direction:column;gap:8px">
@@ -375,6 +383,11 @@ a:hover{color:#E4623F}
 <div style="display:flex;align-items:baseline;gap:10px">
 <div style="flex:1;min-width:0;font-family:'Fraunces',serif;font-weight:400;font-size:23px;line-height:1.15;color:#FBF3E7;letter-spacing:-0.5px">{{ e.wineName }}</div>
 <div style="flex:none;font-family:'IBM Plex Mono',monospace;font-size:11px;color:rgba(242,184,92,0.7)">{{ e.caret }}</div>
+<sc-if value="{{ e.canEdit }}" hint-placeholder-val="{{ true }}">
+<button type="button" data-id="{{ e.id }}" onClick="{{ askDelete }}" aria-label="{{ e.delLabel }}" title="Delete" style="flex:none;align-self:center;width:36px;height:36px;margin:-8px -10px -8px 0;display:flex;align-items:center;justify-content:center;background:transparent;border:none;cursor:pointer;color:rgba(240,146,116,0.8)">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style="width:16px;height:16px;display:block"><path d="M4 7h16"></path><path d="M9 7V4h6v3"></path><path d="M6 7l1 13h10l1-13"></path></svg>
+</button>
+</sc-if>
 </div>
 <div style="font-size:12px;color:rgba(251,243,231,0.5);margin-top:6px">{{ e.sub }}</div>
 <div style="font-size:13px;line-height:1.55;color:rgba(251,243,231,0.76);margin-top:9px;font-style:italic;text-wrap:pretty">{{ e.notes }}</div>
@@ -434,10 +447,15 @@ a:hover{color:#E4623F}
 <sc-if value="{{ e.infoError }}" hint-placeholder-val="{{ false }}">
 <div style="padding-top:16px;font-size:12px;line-height:1.5;color:#F09274">{{ e.infoMsg }}</div>
 </sc-if>
+<sc-if value="{{ e.readOnly }}" hint-placeholder-val="{{ false }}">
+<div style="margin-top:24px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:1.4px;color:rgba(251,243,231,0.55)">{{ e.ownerLine }}</div>
+</sc-if>
+<sc-if value="{{ e.canEdit }}" hint-placeholder-val="{{ true }}">
 <div style="display:flex;gap:10px;margin-top:24px">
 <button data-id="{{ e.id }}" onClick="{{ editEntry }}" style="height:44px;padding:0 16px;border:1px solid rgba(251,243,231,0.3);background:transparent;color:rgba(251,243,231,0.8);font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:1.6px;cursor:pointer">EDIT</button>
 <button data-id="{{ e.id }}" onClick="{{ askDelete }}" style="height:44px;padding:0 16px;border:1px solid rgba(228,98,63,0.5);background:transparent;color:#F09274;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:1.6px;cursor:pointer">DELETE</button>
 </div>
+</sc-if>
 </div>
 </sc-if>
 </div>
@@ -457,6 +475,11 @@ a:hover{color:#E4623F}
 <div style="flex:none;display:flex;align-items:center;gap:9px">
 <div style="position:relative;width:52px;height:2px;background:rgba(251,243,231,0.14)"><div style="position:absolute;left:0;top:0;height:2px;background:linear-gradient(90deg,#7A2438,#F2B85C);width:{{ e.sunPct }}"></div></div>
 <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:{{ e.scoreColor }};width:26px;text-align:right">{{ e.scoreLabel }}</div>
+<sc-if value="{{ e.canEdit }}" hint-placeholder-val="{{ true }}">
+<button type="button" data-id="{{ e.id }}" onClick="{{ askDelete }}" aria-label="{{ e.delLabel }}" title="Delete" style="flex:none;align-self:center;width:36px;height:36px;margin:-10px -10px -10px 0;display:flex;align-items:center;justify-content:center;background:transparent;border:none;cursor:pointer;color:rgba(240,146,116,0.8)">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style="width:16px;height:16px;display:block"><path d="M4 7h16"></path><path d="M9 7V4h6v3"></path><path d="M6 7l1 13h10l1-13"></path></svg>
+</button>
+</sc-if>
 </div>
 </div>
 <sc-if value="{{ e.expanded }}" hint-placeholder-val="{{ false }}">
@@ -490,7 +513,14 @@ a:hover{color:#E4623F}
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:transparent;margin-top:18px">
 <sc-for list="{{ entries }}" as="e" hint-placeholder-count="4">
 <div style="aspect-ratio:0.82;padding:15px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid rgba(251,243,231,0.1);background:{{ e.tile }}">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:6px">
 <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:1.2px;color:rgba(251,243,231,0.55)">{{ e.vintage }} · {{ e.scoreLabel }}</div>
+<sc-if value="{{ e.canEdit }}" hint-placeholder-val="{{ true }}">
+<button type="button" data-id="{{ e.id }}" onClick="{{ askDelete }}" aria-label="{{ e.delLabel }}" title="Delete" style="flex:none;width:36px;height:36px;margin:-11px -11px 0 0;display:flex;align-items:center;justify-content:center;background:transparent;border:none;cursor:pointer;color:rgba(240,146,116,0.8)">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style="width:15px;height:15px;display:block"><path d="M4 7h16"></path><path d="M9 7V4h6v3"></path><path d="M6 7l1 13h10l1-13"></path></svg>
+</button>
+</sc-if>
+</div>
 <div>
 <div style="font-family:'Fraunces',serif;font-weight:400;font-size:17px;line-height:1.15;color:#FBF3E7;letter-spacing:-0.3px">{{ e.wineName }}</div>
 <div style="font-size:11.5px;color:rgba(251,243,231,0.5);margin-top:5px">{{ e.grape }}</div>
@@ -641,7 +671,7 @@ a:hover{color:#E4623F}
 <div style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:1.4px;color:rgba(251,243,231,0.4)">APP VERSION</div>
 <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.6px;color:#F2B85C">{{ appVersion }}</div>
 </div>
-<div style="font-size:11.5px;line-height:1.6;color:rgba(251,243,231,0.38);padding-top:18px;max-width:300px">Your history is private to this account and follows you to any phone you sign in on. Entries made offline are kept here and sent up when you reconnect.</div>
+<div style="font-size:11.5px;line-height:1.6;color:rgba(251,243,231,0.55);padding-top:18px;max-width:300px">{{ privacyLine }}</div>
 </div>
 </div>
 </sc-if>
@@ -670,6 +700,17 @@ a:hover{color:#E4623F}
 <input value="{{ mRegion }}" onChange="{{ editMRegion }}" placeholder="Region" style="flex:1;min-width:0;background:transparent;border:none;border-bottom:1px solid rgba(251,243,231,0.16);outline:none;font-size:13px;color:#FBF3E7;padding:9px 0">
 </div>
 <div style="font-size:11.5px;line-height:1.5;color:rgba(251,243,231,0.35);padding-top:9px">Name is enough. The rest sharpens your taste profile and the primer Eos writes later.</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ hasPartner }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:1.6px;color:rgba(251,243,231,0.55)">WHO DRANK IT</div>
+<div role="group" aria-label="Who drank it" style="display:flex;gap:8px">
+<sc-for list="{{ logUserTabs }}" as="t" hint-placeholder-count="2">
+<button type="button" data-v="{{ t.v }}" onClick="{{ setLogUser }}" aria-pressed="{{ t.on }}" style="{{ t.style }}">{{ t.label }}</button>
+</sc-for>
+</div>
 </div>
 </sc-if>
 
@@ -813,15 +854,34 @@ class Component extends DCLogic {
     log:null, rating:4, logPrice:'', logCurrency:'€', logServing:'Bottle', logNotes:'', logPlace:'', toast:'',
     settingsOpen:false, notes:{}, confirmDel:null, fGrape:'', fProducer:'', fRegion:'',
     openId:null, infos:{}, infoState:{}, infoMsg:{},
-    sbState:'local', sbMsg:'', me:null,
+    sbState:'local', sbMsg:'', me:null, partner:null, scope:'me',
     auth:'checking', authMode:'signin', aEmail:'', aPass:'', aName:'', aInvite:'', aMsg:'', aErr:false, aBusy:false
   };
+  // Most recently drunk first; bottles from the same day by when they were logged.
+  newestFirst(a,b){
+    return String(b.date||'').localeCompare(String(a.date||''))
+      || String(b.createdAt||'').localeCompare(String(a.createdAt||''))
+      || String(b.id||'').localeCompare(String(a.id||'')); }
+  // Eos addresses people by first name only; the full name stays in Settings.
+  first(n){ return String(n||'').trim().split(/\s+/)[0]||''; }
+  myName(s){ s=s||this.state; return this.first(s.me&&s.me.display_name); }
+  partnerName(s){ s=s||this.state; return s.partner?this.first(s.partner.display_name):''; }
+  isOwn(e,s){ s=s||this.state; const id=s.me&&s.me.id; return !e.owner||!id||e.owner===id; }
+  // Household view: Me = my bottles + shared, Partner = theirs + shared, Both = all.
+  // Without a linked partner every row the database returns is this account's own.
+  inScope(e,s){ s=s||this.state;
+    if(!s.partner||s.scope==='Both'||e.user==='Both') return true;
+    return s.scope==='partner'?!this.isOwn(e,s):this.isOwn(e,s); }
+  scoped(s){ s=s||this.state; return s.entries.filter(e=>this.inScope(e,s)); }
+  scopeName(scope,s){ s=s||this.state;
+    return scope==='Both'?'Both':scope==='partner'&&s.partner?this.partnerName(s):this.myName(s); }
+  defaultLogUser(s){ s=s||this.state; return s.partner&&s.scope==='Both'?'Both':this.myName(s); }
   flash(t){ this.setState({toast:t}); clearTimeout(this._t); this._t=setTimeout(()=>this.setState({toast:''}),2200); }
-  async store(){ if(!this._store) this._store=await import('./supabase-store.js?v=12'); return this._store; }
-  async vision(){ if(!this._vision) this._vision=await import('./parse-menu.js?v=12'); return this._vision; }
-  async lore(){ if(!this._lore) this._lore=await import('./wine-info.js?v=12'); return this._lore; }
-  async taster(){ if(!this._taster) this._taster=await import('./taste-profile.js?v=12'); return this._taster; }
-  async recer(){ if(!this._recer) this._recer=await import('./recommend.js?v=12'); return this._recer; }
+  async store(){ if(!this._store) this._store=await import('./supabase-store.js?v=14'); return this._store; }
+  async vision(){ if(!this._vision) this._vision=await import('./parse-menu.js?v=14'); return this._vision; }
+  async lore(){ if(!this._lore) this._lore=await import('./wine-info.js?v=14'); return this._lore; }
+  async taster(){ if(!this._taster) this._taster=await import('./taste-profile.js?v=14'); return this._taster; }
+  async recer(){ if(!this._recer) this._recer=await import('./recommend.js?v=14'); return this._recer; }
   // Every bottle that gets logged has its taste fingerprint written down, so the
   // next recommendation has something concrete to compare against.
   async fingerprintEntry(entry){
@@ -859,7 +919,7 @@ class Component extends DCLogic {
     }
     try{
       const T=await this.taster();
-      const palate=T.brief(s.entries,T.readAll(),'Both');
+      const palate=T.brief(this.scoped(s),T.readAll(),'Both');
       const recs=await R.pickWines({wines,palate,note:(s.notes||{})[prof]||'',
         budget:s.budget,occasion:s.occasion,styles,profile:prof,exclude,focus},key);
       if(!recs.length) throw new Error('Nothing came back from that list.');
@@ -931,7 +991,7 @@ class Component extends DCLogic {
   // been logged, so it is empty until the first bottle is rated.
   buildTaste(prof){
     const now=Date.now(), bag={};
-    this.state.entries.forEach(e=>{
+    this.scoped().forEach(e=>{
       if(e.rating==null) return;
       const g=(e.grape||'').trim(), r=(e.region||'').trim();
       if(!g&&!r) return;
@@ -1018,11 +1078,17 @@ class Component extends DCLogic {
     this.setState({auth:'loading',sbState:'connecting',sbMsg:''});
     let p=null; try{ p=await S.fetchProfile(); }catch(err){}
     const u=S.me()||{};
-    const me={display_name:(u.email||'').split('@')[0],shared_key:false,...(p||{}),email:u.email||''};
+    const me={display_name:(u.email||'').split('@')[0],shared_key:false,...(p||{}),id:u.id,email:u.email||''};
     try{ const C=await import('./claude.js'); const cfg=S.config();
       C.setProxy({url:cfg.url+'/functions/v1/claude',anon:cfg.key,token:()=>S.accessToken()}); }catch(err){}
+    // A linked partner (household) turns on the Me / Partner / Both view.
+    let partner=null;
+    if(me.household_id){ try{ partner=await S.fetchPartner(me.household_id); }catch(err){} }
+    let scope='me';
+    if(partner){ scope='Both'; try{ const v=localStorage.getItem('eos.scope.v1'); if(['me','partner','Both'].includes(v)) scope=v; }catch(err){} }
+    const prof=this.scopeName(scope,{me,partner});
     const local=S.readLocal(u.id)||[];
-    this.setState({me,profile:me.display_name,who:me.display_name,auth:'in',aPass:'',aMsg:'',entries:local});
+    this.setState({me,partner,scope,profile:prof,who:prof,auth:'in',aPass:'',aMsg:'',entries:local});
     try{
       let rows=await S.fetchEntries();
       const isUuid=x=>/^[0-9a-f-]{36}$/i.test(x);
@@ -1068,7 +1134,7 @@ class Component extends DCLogic {
     if(this._unsub){ this._unsub(); this._unsub=null; }
     try{ const S=await this.store(); await S.signOut(); S.clearLocal(); }catch(err){}
     this._parseRun=(this._parseRun||0)+1;
-    this.setState({auth:'out',authMode:'signin',me:null,profile:'',who:'',entries:[],apiKey:'',notes:{},infos:{},infoState:{},reviews:{},reviewState:{},
+    this.setState({auth:'out',authMode:'signin',me:null,partner:null,scope:'me',profile:'',who:'',entries:[],apiKey:'',notes:{},infos:{},infoState:{},reviews:{},reviewState:{},
       settingsOpen:false,tab:'home',scan:'idle',photos:[],wines:[],recs:[],rec:'empty',sbState:'local',sbMsg:'',aPass:'',aMsg:''});
   }
   async updateEntry(entry){
@@ -1098,7 +1164,7 @@ class Component extends DCLogic {
   // Filter choices are built from what has actually been logged.
   optsFor(field){
     const seen={};
-    this.state.entries.forEach(e=>{ const v=(e[field]||'').trim(); if(v) seen[v]=(seen[v]||0)+1; });
+    this.scoped().forEach(e=>{ const v=(e[field]||'').trim(); if(v) seen[v]=(seen[v]||0)+1; });
     return Object.keys(seen).sort((a,b)=>a.localeCompare(b))
       .map(v=>({v,label:v.toUpperCase()+' ('+seen[v]+')'}));
   }
@@ -1106,7 +1172,9 @@ class Component extends DCLogic {
   renderVals(){
     const s=this.state, prof=s.profile, hasKey=!!this.key(), mode=s.authMode;
     const poss=prof==='Both'?'Our':prof+'\u2019s';
-    const ent=s.entries.filter(e=>{
+    const myName=this.myName(s), partnerName=this.partnerName(s);
+    const pool=this.scoped(s);
+    const ent=pool.filter(e=>{
       if(s.kind==='Logged'?e.rating==null:e.rating!=null) return false;
       if(s.fGrape&&(e.grape||'')!==s.fGrape) return false;
       if(s.fProducer&&(e.producer||'')!==s.fProducer) return false;
@@ -1114,15 +1182,18 @@ class Component extends DCLogic {
       const q=s.search.trim().toLowerCase();
       if(!q) return true;
       return [e.grape,e.region,e.producer,e.restaurant,e.wineName].join(' ').toLowerCase().includes(q);
-    }).map(e=>{
+    }).sort(this.newestFirst).map(e=>{
       const d=new Date(e.date+'T12:00:00'), r=e.rating;
       const sub=[e.producer&&e.producer+' '+(e.vintage||''),e.region,e.restaurant].filter(Boolean).join(' · ');
       const wk=[e.wineName,e.producer,e.vintage].filter(Boolean).join('|').toLowerCase();
       const info=s.infos[wk], st=s.infoState[wk];
-      return {...e, sunPct:r?((r-1)/4*100||6)+'%':'0%',
+      const own=this.isOwn(e,s), canEdit=own||e.user==='Both';
+      const who=e.user==='Both'?'Both':(own?(s.partner?myName:e.user):partnerName);
+      return {...e, canEdit, readOnly:!canEdit, delLabel:'Delete '+(e.wineName||'this wine'),
+        ownerLine:'LOGGED BY '+partnerName.toUpperCase()+' · ONLY THEY CAN EDIT IT', sunPct:r?((r-1)/4*100||6)+'%':'0%',
         scoreLabel:r?r.toFixed(1):'—', scoreColor:r?(r>=3?GOLD:'rgba(251,243,231,0.5)'):'rgba(251,243,231,0.4)',
         dateStack:d.toLocaleDateString('en-GB',{day:'2-digit'})+'\n'+d.toLocaleDateString('en-GB',{month:'short'}).toUpperCase(),
-        sub, subUpper:sub.toUpperCase(), whoUpper:e.user.toUpperCase(),
+        sub, subUpper:sub.toUpperCase(), whoUpper:(who||'').toUpperCase(),
         notes:e.notes||e.notedFrom||'',
         expanded:s.openId===e.id, caret:s.openId===e.id?'\u2013':'+',
         facts:this.wineFacts(e),
@@ -1132,8 +1203,8 @@ class Component extends DCLogic {
         learnHint:'A plain-English primer on the grape, the place and the year. Written once, then kept.',
         tile:r>=5?'#3A1725':r>=4?'#2C1730':r>=3?'#1F1A33':'#181731'};
     });
-    const mine=s.entries.filter(e=>e.rating!=null)
-      .slice().sort((x,y)=>y.date.localeCompare(x.date))
+    const mine=pool.filter(e=>e.rating!=null)
+      .slice().sort(this.newestFirst)
       .map(e=>({...e,scoreLabel:e.rating.toFixed(1),
         subUpper:[e.producer&&e.producer+' '+(e.vintage||''),e.region,e.restaurant].filter(Boolean).join(' · ').toUpperCase(),
         notes:e.notes||''}));
@@ -1166,13 +1237,13 @@ class Component extends DCLogic {
       profile:prof, profilePoss:prof==='Both'?'our':prof+'\u2019s', profilePossCap:poss,
       titleSize:s.tab==='rec'?'28px':'33px',
       scanHasWork:s.scan!=='idle'||s.photos.length>0,
-      appVersion:'v12 \u00b7 16 NOV 2026',
+      appVersion:'v14 \u00b7 30 NOV 2026',
       isHome:s.tab==='home',
       ...(()=>{
-        const name=prof==='Both'?'Lisa & Marios':prof;
+        const name=prof==='Both'&&partnerName?myName+' & '+partnerName:myName;
         const last=mine[0];
         const days=last?Math.max(0,Math.round((Date.now()-new Date(last.date+'T12:00:00').getTime())/86400000)):null;
-        const you=prof==='Both'?'you two':'you';
+        const you=prof==='Both'?'you two':(s.scope==='partner'&&partnerName?partnerName:'you');
         const dayWord=days===1?'day':'days';
         let line, punch;
         if(days===null){ line='Eos has no record of '+you+' ever drinking wine.'; punch='We both know that isn\u2019t true. Let\u2019s fix the record.'; }
@@ -1182,7 +1253,7 @@ class Component extends DCLogic {
         else if(days<30){ line='It\u2019s been '+days+' days since '+you+' had wine.'; punch='The cellar is starting to worry. Let\u2019s make that 0.'; }
         else { line='It\u2019s been '+days+' days since '+you+' had wine.'; punch='Did '+you+' move somewhere without vines? Let\u2019s make that 0.'; }
         const h=new Date().getHours(), greet=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
-        const logged=mine.length, wishes=s.entries.filter(e=>e.rating==null).length;
+        const logged=mine.length, wishes=pool.filter(e=>e.rating==null).length;
         return {homeGreeting:greet+', '+name+'.', homeLine:line, homePunch:punch,
           homeLinks:[
             {v:'scan',title:'Scan',note:s.wines.length?s.wines.length+' WINES READ \u2014 PICK UP WHERE YOU LEFT OFF':'READ TONIGHT\u2019S LIST'},
@@ -1198,9 +1269,16 @@ class Component extends DCLogic {
       personalNote:(s.notes||{})[prof]||'',
       editNote:e=>{ const v=e.target.value;
         this.setState(p=>{ const n={...(p.notes||{}),[prof]:v}; try{ localStorage.setItem('eos.notes.v1',JSON.stringify(n)); }catch(err){} return {notes:n}; }); },
-      profileTabs:['Lisa','Marios','Both'].map((v,i)=>({v,label:v==='Both'?'BOTH OF US':v.toUpperCase(),
-        style:`flex:1;height:32px;border:none;border-left:${i?'1px solid rgba(251,243,231,0.18)':'none'};background:${prof===v?CREAM:'transparent'};color:${prof===v?'#14132B':'rgba(251,243,231,0.6)'};font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:1.5px;cursor:pointer`})),
-      setProfile:e=>{ const v=e.currentTarget.dataset.v; this.setState({profile:v,who:v}); },
+      hasPartner:!!s.partner,
+      showScope:!!s.partner&&['home','rec','journal','profile'].includes(s.tab),
+      scopeTabs:[['me',myName],['partner',partnerName],['Both','BOTH OF US']].map(([v,label],i)=>({v,on:s.scope===v,label:String(label).toUpperCase(),
+        style:`flex:1;min-width:0;height:44px;padding:0 6px;border:none;border-left:${i?'1px solid rgba(251,243,231,0.22)':'none'};background:${s.scope===v?CREAM:'transparent'};color:${s.scope===v?'#14132B':'rgba(251,243,231,0.72)'};font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:1.3px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis`})),
+      setScope:e=>{ const v=e.currentTarget.dataset.v, p=this.scopeName(v);
+        try{ localStorage.setItem('eos.scope.v1',v); }catch(err){}
+        this.setState({scope:v,profile:p,who:p,fGrape:'',fProducer:'',fRegion:''}); },
+      privacyLine:s.partner
+        ?'Shared with '+partnerName+'. You each see the other’s bottles, and anything logged as Both of us belongs to you both. Everyone else sees nothing.'
+        :'Your history is private to this account and follows you to any phone you sign in on. Entries made offline are kept here and sent up when you reconnect.',
       isScan:s.tab==='scan', isRec:s.tab==='rec', isJournal:s.tab==='journal', isProfile:s.tab==='profile', isTwelve:s.tab==='twelve',
       gods:GODS.map(g=>({...g,color:g.accent?'#F2B85C':'#FBF3E7'})),
       scanIdle:s.scan==='idle', scanCaptured:s.scan==='captured', scanParsing:s.scan==='parsing', scanParsed:s.scan==='parsed', scanError:s.scan==='error',
@@ -1246,6 +1324,7 @@ class Component extends DCLogic {
       sbStatus:{local:'OFFLINE',connecting:'SYNCING\u2026',connected:'SYNCED \u00b7 LIVE',error:'NOT SYNCED'}[s.sbState],
       sbColor:{local:'rgba(251,243,231,0.45)',connecting:GOLD,connected:'#8FD69A',error:'#F09274'}[s.sbState],
       accountRows:[{label:'Name',value:(s.me&&s.me.display_name)||''},{label:'Email',value:(s.me&&s.me.email)||''},
+        ...(s.partner?[{label:'Shared with',value:partnerName.toUpperCase()}]:[]),
         {label:'Wine lookups',value:s.apiKey?'YOUR OWN KEY':(s.me&&s.me.shared_key?'EOS KEY \u00b7 INVITED':'NO KEY YET')}],
       apiKeyHint:s.me&&s.me.shared_key
         ?'Optional. Your invite includes Eos\u2019s key, with a daily limit. Paste your own to use it instead.'
@@ -1271,12 +1350,13 @@ class Component extends DCLogic {
       authAction:s.aBusy?'ONE MOMENT\u2026':{signin:'SIGN IN',signup:'CREATE ACCOUNT',forgot:'SEND THE LINK',newpass:'SAVE PASSWORD'}[mode],
       submitAuth:e=>{ if(e&&e.preventDefault) e.preventDefault(); this.submitAuth(); },
       openLog:e=>{ const i=+e.currentTarget.dataset.i, r=recList[i]; if(!r) return;
-        this.setState({log:r.name,rating:4,logUser:prof,logPrice:String(r.price||'').replace(/[^0-9.]/g,''),
+        this.setState({log:r.name,rating:4,logUser:this.defaultLogUser(),logPrice:String(r.price||'').replace(/[^0-9.]/g,''),
           logServing:r.wineObj.serving||'Bottle',logNotes:'',logPlace:s.occasion||''}); },
-      logUserTabs:['Lisa','Marios','Both'].map(v=>({v,label:v==='Both'?'BOTH OF US':v.toUpperCase(),style:this.chipStyle((s.logUser||prof)===v)})),
+      logUserTabs:[[myName,'JUST ME'],['Both','BOTH OF US']].map(([v,label])=>{ const on=(s.logUser||this.defaultLogUser())===v;
+        return {v,label,on,style:this.chipStyle(on)}; }),
       setLogUser:e=>this.setState({logUser:e.currentTarget.dataset.v}),
       saveWish:e=>{ const i=+e.currentTarget.dataset.i, r=recList[i]; if(!r) return; const w=r.wineObj||{};
-        const item={id:'w'+Date.now(),user:prof,date:new Date().toISOString().slice(0,10),wineName:r.name,producer:w.producer,vintage:w.vintage,grape:w.grape,region:w.region,rating:null,notes:'',restaurant:'',notedFrom:s.occasion||'Seen on a list'};
+        const item={id:'w'+Date.now(),createdAt:new Date().toISOString(),user:this.defaultLogUser(),date:new Date().toISOString().slice(0,10),wineName:r.name,producer:w.producer,vintage:w.vintage,grape:w.grape,region:w.region,rating:null,notes:'',restaurant:'',notedFrom:s.occasion||'Seen on a list'};
         const next=[item,...s.entries]; this.setState({entries:next}); this.persist(next);
         this.writeEntry(item).then(saved=>{ if(saved&&saved.id!==item.id) this.setState(p=>({entries:p.entries.map(x=>x.id===item.id?saved:x)})); });
         this.fingerprintEntry(item);
@@ -1285,10 +1365,11 @@ class Component extends DCLogic {
       logManual:!!s.logManual, logFromMenu:!!s.log&&!s.logManual,
       logKicker:s.editId?'EDIT THIS ENTRY':s.logManual?'A BOTTLE WE HAD':'WE CHOSE THIS',
       editEntry:e=>{ e.stopPropagation(); const x=s.entries.find(y=>y.id===e.currentTarget.dataset.id); if(!x) return;
-        this.setState({log:'manual',logManual:true,editId:x.id,rating:x.rating==null?4:x.rating,logUser:x.user,
+        if(!this.isOwn(x)&&x.user!=='Both') return;
+        this.setState({log:'manual',logManual:true,editId:x.id,rating:x.rating==null?4:x.rating,logUser:x.user==='Both'?'Both':myName,
           logPrice:x.price?String(x.price):'',logCurrency:x.currency||'€',logServing:x.serving||'Bottle',logNotes:x.notes||'',logPlace:x.restaurant||'',
           mName:x.wineName||'',mProducer:x.producer||'',mVintage:x.vintage||'',mGrape:x.grape||'',mRegion:x.region||'',mDate:x.date}); },
-      openManual:()=>this.setState({log:'manual',logManual:true,editId:null,rating:4,logUser:prof,logCurrency:'€',
+      openManual:()=>this.setState({log:'manual',logManual:true,editId:null,rating:4,logUser:this.defaultLogUser(),logCurrency:'€',
         logPrice:'',logServing:'Bottle',logNotes:'',logPlace:'',
         mName:'',mProducer:'',mVintage:'',mGrape:'',mRegion:'',mDate:new Date().toISOString().slice(0,10)}),
       mName:s.mName||'', mProducer:s.mProducer||'', mVintage:s.mVintage||'',
@@ -1318,12 +1399,13 @@ class Component extends DCLogic {
       editLogNotes:e=>this.setState({logNotes:e.target.value}),
       cycleCurrency:()=>this.setState(p=>({logCurrency:{'€':'$','$':'£','£':'€'}[p.logCurrency]})),
       cycleServing:()=>this.setState(p=>({logServing:p.logServing==='Bottle'?'Glass':'Bottle'})),
-      saveLog:()=>{ const man=!!s.logManual, w=man?{}:(s.wines.find(x=>x.name===s.log)||{}), u=s.logUser||prof;
+      saveLog:()=>{ const man=!!s.logManual, w=man?{}:(s.wines.find(x=>x.name===s.log)||{}), u=s.logUser||this.defaultLogUser();
         const name=man?(s.mName||'').trim():s.log;
         if(man&&!name){ this.flash('GIVE IT A NAME FIRST'); return; }
         if(s.editId){
           const old=s.entries.find(x=>x.id===s.editId)||{};
-          const item={...old,user:u,date:s.mDate||old.date,wineName:name,producer:(s.mProducer||'').trim(),vintage:(s.mVintage||'').trim(),
+          // A shared bottle your partner logged stays shared: only its owner can make it personal.
+          const item={...old,user:this.isOwn(old)?u:'Both',date:s.mDate||old.date,wineName:name,producer:(s.mProducer||'').trim(),vintage:(s.mVintage||'').trim(),
             grape:(s.mGrape||'').trim(),region:(s.mRegion||'').trim(),serving:s.logServing,price:+s.logPrice||0,currency:s.logCurrency,
             rating:s.rating,notes:s.logNotes,restaurant:s.logPlace};
           const next=s.entries.map(x=>x.id===item.id?item:x).sort((a,b)=>b.date.localeCompare(a.date));
@@ -1331,7 +1413,7 @@ class Component extends DCLogic {
           this.updateEntry(item);
           this.flash('UPDATED'); return;
         }
-        const item={id:String(Date.now()),user:u,
+        const item={id:String(Date.now()),createdAt:new Date().toISOString(),user:u,
           date:man?(s.mDate||new Date().toISOString().slice(0,10)):new Date().toISOString().slice(0,10),
           wineName:name,
           producer:man?(s.mProducer||'').trim():w.producer,
