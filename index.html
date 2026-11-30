@@ -877,11 +877,11 @@ class Component extends DCLogic {
     return scope==='Both'?'Both':scope==='partner'&&s.partner?this.partnerName(s):this.myName(s); }
   defaultLogUser(s){ s=s||this.state; return s.partner&&s.scope==='Both'?'Both':this.myName(s); }
   flash(t){ this.setState({toast:t}); clearTimeout(this._t); this._t=setTimeout(()=>this.setState({toast:''}),2200); }
-  async store(){ if(!this._store) this._store=await import('./supabase-store.js?v=14'); return this._store; }
-  async vision(){ if(!this._vision) this._vision=await import('./parse-menu.js?v=14'); return this._vision; }
-  async lore(){ if(!this._lore) this._lore=await import('./wine-info.js?v=14'); return this._lore; }
-  async taster(){ if(!this._taster) this._taster=await import('./taste-profile.js?v=14'); return this._taster; }
-  async recer(){ if(!this._recer) this._recer=await import('./recommend.js?v=14'); return this._recer; }
+  async store(){ if(!this._store) this._store=await import('./supabase-store.js?v=15'); return this._store; }
+  async vision(){ if(!this._vision) this._vision=await import('./parse-menu.js?v=15'); return this._vision; }
+  async lore(){ if(!this._lore) this._lore=await import('./wine-info.js?v=15'); return this._lore; }
+  async taster(){ if(!this._taster) this._taster=await import('./taste-profile.js?v=15'); return this._taster; }
+  async recer(){ if(!this._recer) this._recer=await import('./recommend.js?v=15'); return this._recer; }
   // Every bottle that gets logged has its taste fingerprint written down, so the
   // next recommendation has something concrete to compare against.
   async fingerprintEntry(entry){
@@ -1104,7 +1104,12 @@ class Component extends DCLogic {
         try{ const T=await this.taster(); T.mergeCache(map); }catch(err){}
       }catch(err){}
       if(this._unsub) this._unsub();
-      this._unsub=S.subscribe(async()=>{ try{ this.setState({entries:await S.fetchEntries()}); }catch(err){} });
+      this._unsub=S.subscribe(async()=>{ try{
+        // Refresh from the database, but keep anything that has not reached it yet.
+        const fresh=await S.fetchEntries();
+        const waiting=this.state.entries.filter(e=>!isUuid(e.id)&&!fresh.some(r=>r.wineName===e.wineName&&r.date===e.date));
+        const next=[...fresh,...waiting]; this.setState({entries:next}); this.persist(next);
+      }catch(err){} });
     }catch(err){ this.setState({sbState:'error',sbMsg:(err&&err.message)||'Could not load your history.'}); }
   }
   async submitAuth(){
@@ -1237,7 +1242,7 @@ class Component extends DCLogic {
       profile:prof, profilePoss:prof==='Both'?'our':prof+'\u2019s', profilePossCap:poss,
       titleSize:s.tab==='rec'?'28px':'33px',
       scanHasWork:s.scan!=='idle'||s.photos.length>0,
-      appVersion:'v14 \u00b7 30 NOV 2026',
+      appVersion:'v15 \u00b7 30 NOV 2026',
       isHome:s.tab==='home',
       ...(()=>{
         const name=prof==='Both'&&partnerName?myName+' & '+partnerName:myName;
